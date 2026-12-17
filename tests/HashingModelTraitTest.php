@@ -4,6 +4,7 @@ use Esensi\Model\Model;
 use Esensi\Model\Observers\HashingModelObserver;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Hashing\BcryptHasher;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase as PHPUnit;
 
 /**
@@ -12,6 +13,8 @@ use PHPUnit\Framework\TestCase as PHPUnit;
  */
 class HashingModelTraitTest extends PHPUnit
 {
+    use MockeryPHPUnitIntegration;
+
     private $model;
 
     /**
@@ -22,14 +25,6 @@ class HashingModelTraitTest extends PHPUnit
         // Mock the Model that uses the custom trait
         $this->model = Mockery::mock('ModelHashingStub');
         $this->model->makePartial();
-    }
-
-    /**
-     * Tear Down and Clean Up Tests.
-     */
-    public function tearDown(): void
-    {
-        Mockery::close();
     }
 
     /**

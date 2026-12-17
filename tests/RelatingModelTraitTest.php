@@ -1,10 +1,11 @@
 <?php
 
 use Esensi\Model\Model;
-use Illuminate\Database\Connection;
+use Illuminate\Database\Capsule\Manager;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase as PHPUnit;
 
 /**
@@ -13,11 +14,20 @@ use PHPUnit\Framework\TestCase as PHPUnit;
  */
 class RelatingModelTraitTest extends PHPUnit
 {
+    use MockeryPHPUnitIntegration;
+
+    private $model;
+
     /**
      * Set Up and Prepare Tests.
      */
     public function setUp(): void
     {
+        parent::setUp();
+        $db = new Manager();
+        $db->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
+        $db->bootEloquent();
+
         // Mock the Model that uses the custom trait
         $this->model = Mockery::mock('ModelRelatingStub');
         $this->model->makePartial();
@@ -28,7 +38,9 @@ class RelatingModelTraitTest extends PHPUnit
      */
     public function tearDown(): void
     {
-        Mockery::close();
+        Model::clearBootedModels();
+        Model::unsetConnectionResolver();
+        parent::tearDown();
     }
 
     /**
@@ -110,12 +122,7 @@ class RelatingModelTraitTest extends PHPUnit
      */
     public function testCallRelationship()
     {
-        // Mock the Connection
         $model = new ModelRelatingStub();
-        $model->setConnectionResolver($resolver = Mockery::mock('\Illuminate\Database\ConnectionResolverInterface'));
-        $resolver->shouldReceive('connection')->andReturn(Mockery::mock('\Illuminate\Database\Connection'));
-        $model->getConnection()->shouldReceive('getQueryGrammar')->andReturn(Mockery::mock('\Illuminate\Database\Query\Grammars\Grammar'));
-        $model->getConnection()->shouldReceive('getPostProcessor')->andReturn(Mockery::mock('\Illuminate\Database\Query\Processors\Processor'));
 
         // Check that belongsTo works using dynamic calls
         $this->assertInstanceOf('\Illuminate\Database\Eloquent\Relations\BelongsTo', $model->foo());
