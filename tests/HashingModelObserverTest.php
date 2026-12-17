@@ -1,6 +1,7 @@
 <?php
 
 use Esensi\Model\Observers\HashingModelObserver;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase as PHPUnit;
 
 /**
@@ -9,6 +10,11 @@ use PHPUnit\Framework\TestCase as PHPUnit;
  */
 class HashingModelObserverTest extends PHPUnit
 {
+    use MockeryPHPUnitIntegration;
+
+    private HashingModelObserver $observer;
+    private $model;
+
     /**
      * Set Up and Prepare Tests.
      */
@@ -19,14 +25,6 @@ class HashingModelObserverTest extends PHPUnit
 
         // Mock the model that implements the HashingModelTrait
         $this->model = Mockery::mock('\Esensi\Model\Model');
-    }
-
-    /**
-     * Tear Down and Clean Up Tests.
-     */
-    public function tearDown(): void
-    {
-        Mockery::close();
     }
 
     /**

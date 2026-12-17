@@ -1,6 +1,7 @@
 <?php
 
 use Esensi\Model\SoftModel;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase as PHPUnit;
 
 /**
@@ -9,6 +10,10 @@ use PHPUnit\Framework\TestCase as PHPUnit;
  */
 class SoftModelTest extends PHPUnit
 {
+    use MockeryPHPUnitIntegration;
+
+    private $model;
+
     /**
      * Set Up and Prepare Tests.
      */
@@ -17,14 +22,6 @@ class SoftModelTest extends PHPUnit
         // Mock the Model that uses the custom traits
         $this->model = Mockery::mock('SoftModelStub');
         $this->model->makePartial();
-    }
-
-    /**
-     * Tear Down and Clean Up Tests.
-     */
-    public function tearDown(): void
-    {
-        Mockery::close();
     }
 
     /**
