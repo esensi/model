@@ -18,7 +18,7 @@ jobs:
           - "prefer-lowest"
           - "prefer-stable"
         laravel_version:
-          - "10"
+          - "10.34"
           - "11"
           - "12"
         php_version:

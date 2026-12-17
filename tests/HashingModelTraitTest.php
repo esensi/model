@@ -1,6 +1,7 @@
 <?php
 
 use Esensi\Model\Model;
+use Esensi\Model\Observers\HashingModelObserver;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Hashing\BcryptHasher;
 use PHPUnit\Framework\TestCase as PHPUnit;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\TestCase as PHPUnit;
  */
 class HashingModelTraitTest extends PHPUnit
 {
+    private $model;
+
     /**
      * Set Up and Prepare Tests.
      */
@@ -386,6 +389,53 @@ class HashingModelTraitTest extends PHPUnit
 
         // Do it
         $this->model->hashAttributes();
+    }
+
+    /** A retry must treat an explicitly reassigned hash as new input. */
+    public function testRetryHashesOnlyReassignedAttributes(): void
+    {
+        $observer = new HashingModelObserver();
+        $model = new ModelHashingStub();
+        $model->setHasher(new BcryptHasher(['rounds' => 4]));
+        $model->setHashable(['foo', 'bar']);
+        $model->foo = 'first';
+        $model->bar = 'second';
+        $observer->updating($model);
+        $firstHash = $model->foo;
+        $secondHash = $model->bar;
+
+        // A cancelled save leaves both hashes dirty. Only bar is reassigned.
+        $model->bar = $secondHash;
+        $observer->updating($model);
+
+        $this->assertSame($firstHash, $model->foo);
+        $this->assertTrue($model->checkHash('first', $model->foo));
+        $this->assertTrue($model->checkHash($secondHash, $model->bar));
+    }
+
+    /** A failed assignment must leave the previous hash safe to retry. */
+    public function testRejectedAssignmentPreservesThePendingHash(): void
+    {
+        $model = new class extends ModelHashingStub {
+            /** Simulate a mutator that rejects input before changing the attribute. */
+            public function setFooAttribute($value)
+            {
+                throw new InvalidArgumentException('Rejected');
+            }
+        };
+        $model->setHasher(new BcryptHasher(['rounds' => 4]));
+        $model->setRawAttributes(['foo' => 'first']);
+        $model->hashAttributes();
+
+        try {
+            $model->foo = 'invalid';
+            $this->fail('The mutator must reject the assignment.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertSame('Rejected', $exception->getMessage());
+        }
+
+        $model->hashAttributes();
+        $this->assertTrue($model->checkHash('first', $model->foo));
     }
 
     /**
