@@ -3,6 +3,7 @@
 use Carbon\Carbon;
 use Esensi\Model\Model;
 use Illuminate\Database\Connection;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase as PHPUnit;
 
 /**
@@ -11,6 +12,10 @@ use PHPUnit\Framework\TestCase as PHPUnit;
  */
 class JugglingModelTraitTest extends PHPUnit
 {
+    use MockeryPHPUnitIntegration;
+
+    private $model;
+
     /**
      * Set Up and Prepare Tests.
      */
@@ -22,14 +27,6 @@ class JugglingModelTraitTest extends PHPUnit
 
         // For date operations make sure we're in EST
         date_default_timezone_set('America/New_York');
-    }
-
-    /**
-     * Tear Down and Clean Up Tests.
-     */
-    public function tearDown(): void
-    {
-        Mockery::close();
     }
 
     /**

@@ -2,6 +2,7 @@
 
 use Esensi\Model\Model;
 use Illuminate\Encryption\Encrypter;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase as PHPUnit;
 
 /**
@@ -10,6 +11,10 @@ use PHPUnit\Framework\TestCase as PHPUnit;
  */
 class EncryptingModelTraitTest extends PHPUnit
 {
+    use MockeryPHPUnitIntegration;
+
+    private $model;
+
     /**
      * Set Up and Prepare Tests.
      */
@@ -18,14 +23,6 @@ class EncryptingModelTraitTest extends PHPUnit
         // Mock the Model that uses the custom trait
         $this->model = Mockery::mock('ModelEncryptingStub');
         $this->model->makePartial();
-    }
-
-    /**
-     * Tear Down and Clean Up Tests.
-     */
-    public function tearDown(): void
-    {
-        Mockery::close();
     }
 
     /**
