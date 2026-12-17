@@ -1,6 +1,6 @@
 ## Esensi Model Traits Package
 
-> Version 3
+> Version 4.x
 
 An [Esensi](https://github.com/esensi) package, coded by [SiteRocket Labs®](https://www.siterocket.com).
 
@@ -8,7 +8,7 @@ The `Esensi/Model` package is just one package that makes up [Esensi](https://gi
 
 ## Note
 
-This code is specifically designed to be compatible with the [Laravel Framework ^10](https://laravel.com) and may not be compatible as a stand-alone dependency or as part of another framework.
+This package supports [Laravel](https://laravel.com) 10.34 or later in the 10.x series, 11.x and 12.x.
 
 ### Extend the Default Model
 
@@ -397,6 +397,43 @@ Route::post( 'account', function()
     // It was hashed becaused it existed in User::$hashable.
 });
 ```
+
+### Upgrading stored hashes
+
+Starting in 4.3, `HashingModelTrait` can upgrade one or more fields using the
+model's Laravel hasher. Load a saved model without pending edits and supply
+only the plaintext values available for this operation.
+
+Rehashing never creates a record. Unsaved models return `false` even with
+a manually assigned primary key. For new records, assign plaintext and call
+`save()` to use normal automatic hashing.
+
+```php
+$user->rehashAttributes([
+    'password' => $password,
+    'security_pin' => $pin,
+]);
+```
+
+Each field must be hashable and its plaintext must match its stored hash.
+Eligible fields are upgraded in one save. Missing, invalid and current fields
+are skipped. Passing `true` as the second argument forces a new hash even if
+the current settings match. Verification still applies.
+
+The method returns `true` only when the update writes the eligible hashes.
+It returns `false` if no fields qualify, edits are pending or an observer
+cancels the save. If the row was deleted or a targeted hash changed since
+loading, the entire update is skipped. Reload stale models before retrying.
+
+Use a `saving` listener for plaintext changes so the hashing observer can
+process them. Filtering out a targeted column or replacing a generated hash
+after the observer runs cancels the entire update and returns `false`.
+Exceptions propagate. The result does not authenticate all supplied values
+as a group.
+
+Use `needsRehash($hash)` to check the settings of a hash, or
+`canRehash('security_pin', $pin)` to check one field without saving.
+`rehashAttributes()` performs its own checks, so no separate call is required.
 
 ### Manually Hashing Model Attributes
 
