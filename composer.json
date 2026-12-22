@@ -16,18 +16,19 @@
     "require": {
         "php": "^8.2",
         "nesbot/carbon": "^2.72.6|^3.15.2",
-        "illuminate/contracts": "^10.0|^11.0|^12.0",
-        "illuminate/database": "^10.34|^11.0|^12.0",
-        "illuminate/encryption": "^10.0|^11.0|^12.0",
-        "illuminate/events": "^10.0|^11.0|^12.0",
-        "illuminate/hashing": "^10.0|^11.0|^12.0",
-        "illuminate/support": "^10.0|^11.0|^12.0",
-        "illuminate/validation": "^10.0|^11.0|^12.0",
+        "illuminate/contracts": "^11.0|^12.0",
+        "illuminate/database": "^11.0|^12.0",
+        "illuminate/encryption": "^11.0|^12.0",
+        "illuminate/events": "^11.0|^12.0",
+        "illuminate/hashing": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0",
+        "illuminate/validation": "^11.0|^12.0",
         "watson/validating": "^8.1"
 
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",
+        "friendsofphp/php-cs-fixer": "^3.95",
         "mockery/mockery": "^1.6",
         "phpunit/phpunit": "^11.5.50"
     },
@@ -37,13 +38,10 @@
         }
     },
     "scripts": {
-        "fix": [
-            "vendor/bin/php-cs-fixer fix -v"
-        ],
-        "test": [
-            "vendor/bin/phpunit --colors=always",
-            "vendor/bin/php-cs-fixer fix -v --diff --dry-run;"
-        ]
+        "fix": "php-cs-fixer fix -v",
+        "check": "php-cs-fixer check --diff",
+        "test": "phpunit --colors=always --no-coverage",
+        "test:coverage": "phpunit --colors=always"
     },
     "config": {
         "preferred-install": "dist",

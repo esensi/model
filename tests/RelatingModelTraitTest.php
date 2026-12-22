@@ -5,6 +5,7 @@ use Illuminate\Database\Capsule\Manager;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Arr;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase as PHPUnit;
 
@@ -140,25 +141,25 @@ class RelatingModelTraitTest extends PHPUnit
 
         // Make sure deep unsetting of relationships does not affect deep set relationship's high level
         $relationships = $model->with('foo.bar')->without('foo.bar')->getEagerLoads();
-        $keys = array_keys(array_dot($relationships));
+        $keys = array_keys(Arr::dot($relationships));
         $this->assertContains('foo', $keys);
         $this->assertNotContains('foo.bar', $keys);
 
         // Make sure high level setting can be unset with explicit low level setting
         $relationships = $model->with('foo.bar')->without('foo', 'foo.bar')->getEagerLoads();
-        $keys = array_keys(array_dot($relationships));
+        $keys = array_keys(Arr::dot($relationships));
         $this->assertNotContains('foo', $keys);
         $this->assertNotContains('foo.bar', $keys);
 
         // Make sure high level unsetting maintains deep relationships
         $relationships = $model->with('foo.bar')->without('foo')->getEagerLoads();
-        $keys = array_keys(array_dot($relationships));
+        $keys = array_keys(Arr::dot($relationships));
         $this->assertNotContains('foo', $keys, 'foo should NOT be in '.var_export($keys, true));
         $this->assertContains('foo.bar', $keys, 'foo.bar should be in '.var_export($keys, true));
 
         // Make sure high level relationships are not unset by low level
         $relationships = $model->with('foo')->without('foo.bar')->getEagerLoads();
-        $keys = array_keys(array_dot($relationships));
+        $keys = array_keys(Arr::dot($relationships));
         $this->assertContains('foo', $keys);
         $this->assertNotContains('foo.bar', $keys);
     }

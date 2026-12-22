@@ -5,6 +5,7 @@ namespace Esensi\Model\Traits;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -79,7 +80,7 @@ trait RelatingModelTrait
             }
 
             // Load the relationship
-            return $this->getRelationshipFromMethod($name, camel_case($name));
+            return $this->getRelationshipFromMethod($name, Str::camel($name));
         }
     }
 
@@ -294,7 +295,7 @@ trait RelatingModelTrait
     public function scopeWithout($query, $relations)
     {
         $relations = is_array($relations) ? $relations : array_slice(func_get_args(), 1);
-        $relationships = array_dot($query->getEagerLoads());
+        $relationships = Arr::dot($query->getEagerLoads());
         foreach ($relations as $relation) {
             unset($relationships[$relation]);
         }

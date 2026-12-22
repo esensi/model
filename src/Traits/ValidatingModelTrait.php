@@ -3,6 +3,7 @@
 namespace Esensi\Model\Traits;
 
 use Esensi\Model\Observers\ValidatingModelObserver;
+use Illuminate\Support\Arr;
 use Watson\Validating\ValidatingTrait;
 
 /**
@@ -154,7 +155,7 @@ trait ValidatingModelTrait
     {
         $keys = is_array($keys) ? $keys : func_get_args();
         $rules = $ruleset ? $this->getRuleset($ruleset) : $this->getRules();
-        array_forget($rules, $keys);
+        Arr::forget($rules, $keys);
         if ($ruleset) {
             $this->setRuleset($rules, $ruleset);
         } else {

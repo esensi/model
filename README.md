@@ -1,6 +1,6 @@
 ## Esensi Model Traits Package
 
-> Version 4.x
+> Version 5.x
 
 An [Esensi](https://github.com/esensi) package, coded by [SiteRocket Labs®](https://www.siterocket.com).
 
@@ -8,7 +8,7 @@ The `Esensi/Model` package is just one package that makes up [Esensi](https://gi
 
 ## Note
 
-This package supports [Laravel](https://laravel.com) 10.34 or later in the 10.x series, 11.x and 12.x.
+This package requires PHP 8.2 or later within PHP 8.x and supports [Laravel](https://laravel.com) 11.x and 12.x.
 
 ### Extend the Default Model
 
@@ -47,7 +47,7 @@ class Post extends SoftModel {
 }
 ```
 
-> **Pro Tip:** While Laravel includes `SoftDeletingTrait`, Esensi expands upon this by also forcing the trait to comply with a [`SoftDeletingModelInterface`](https://github.com/esensi/model/blob/1.x/src/Contracts/SoftDeletingModelInterface.php) contract. This ensures a higher level of compatibility and code integrity. You can then do checks like `$model instanceof SoftDeletingModelInterface` to conditionally handle actions.
+> **Pro Tip:** `SoftModel` uses Laravel’s `SoftDeletes` trait and implements [`SoftDeletingModelInterface`](src/Contracts/SoftDeletingModelInterface.php). Use `$model instanceof SoftDeletingModelInterface` to check whether a model supports soft deletes.
 
 
 ## Table of Contents
@@ -225,7 +225,7 @@ Route::post( 'posts', function()
 
 Calling the `save()` method on the newly created `Post` model would instead use the "updating" ruleset from `Post::$ruleset` while saving. If that ruleset did not exist then it would default to using the `Post::$rules`.
 
-**Pro Tip:** While using this pattern is perfectly fine, try not to actually validate your form requests using such rulesets. Instead use Laravel 8's `FormRequest` injection to validate your forms. The `ValidatingModelTrait` is for validating your model's data integrity, not your entry form validation.
+**Pro Tip:** Use Laravel’s `FormRequest` to validate form input and `ValidatingModelTrait` to enforce model data integrity.
 
 ## Purging Model Trait
 
@@ -400,7 +400,7 @@ Route::post( 'account', function()
 
 ### Upgrading stored hashes
 
-Starting in 4.3, `HashingModelTrait` can upgrade one or more fields using the
+`HashingModelTrait` can upgrade one or more fields using the
 model's Laravel hasher. Load a saved model without pending edits and supply
 only the plaintext values available for this operation.
 
@@ -818,37 +818,25 @@ Route::get( 'posts/{id}/comments', function( $id )
 
 ## Unit Testing
 
-The [Esensi](http://github.com/esensi) platform includes other great packages just like this [Esensi/Model](http://github.com/esensi/model) package. This package is currently tagged as `1.x` because the other platform packages are not ready for public release. While the others may still be under development, this package already includes features that would be mature enough for a `1.x` release including unit testing and extensive testing in real-world applications.
-
-### Running the Unit Tests
-
-This package uses [PHPUnit](http://phpunit.de) to automate the code testing process. It is included as one of the development dependencies in the `composer.json` file:
-
-```json
-{
-    "require-dev": {
-        "phpunit/phpunit": "10.0.7",
-        "mockery/mockery": "1.5.1"
-    }
-}
-```
-
-The test suite can be ran from the command line using the `phpunit` test runner:
+Install the development dependencies and run the [PHPUnit](https://phpunit.de) suite with the `pdo_sqlite` extension enabled.
 
 ```bash
-phpunit ./tests
+composer install
+composer test
 ```
 
-> **Important:** There is currently a bug in Laravel (see issue [#1181](https://github.com/laravel/framework/issues/1181)) that prevents model events from firing more than once in a test suite. This means that the first test that uses model tests will pass but any subseqeuent tests will fail. There are a couple of temporary solutions listed in that thread which you can use to make your tests pass in the meantime: namely `Model::flushEventListeners()` and `Model::boot()` after each test runs.
+To generate coverage reports in `build/` with Xdebug installed, run `XDEBUG_MODE=coverage composer test:coverage`.
+
+Run `composer check` to preview PHP-CS-Fixer changes in `src/` and `tests/`. Run `composer fix` to apply them. Both commands are separate from `composer test`.
 
 > **Pro Tip:** Please help the open-source community by including good code test coverage with your pull requests. The Esensi development team will review pull requests with unit tests and passing tests as a priority. Significant code changes that do not include unit tests will _not_ be merged.
 
 ## Contributing
 
-Thank you for considering contributing to Esensi Core!
+Thank you for considering contributing to Esensi Model!
 
 ## Licensing
 
 Copyright (c) 2022 [SiteRocket Labs](https://www.siterocket.com)
 
-Esensi Core is open-sourced software licensed under the [MIT license](LICENSE.md).
+Esensi Model is open-sourced software licensed under the [MIT license](license.md).
